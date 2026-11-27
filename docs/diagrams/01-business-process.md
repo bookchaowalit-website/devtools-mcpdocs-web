@@ -15,17 +15,18 @@ flowchart LR
   READ --> LIST["records, sidebar counts by lifecycle"]
   LIST --> FIND["filterRecords: lifecycle + search name, details, lifecycle"]
   LIST --> ADD["addRecord: name, details, Draft / Active / Done"]
-  ADD -->|"blank name"| ERR["refused, inline error"]
-  LIST --> DEL["removeRecord, Undo for 6 s (one Undo restores all removals in window)"]
+  ADD -->|"blank name"| ERR["Add button disabled, submit does nothing"]
+  LIST --> DEL["removeRecord, toast with Undo (restores all removals in the open batch; closes 6 s after the latest removal, not while it has focus)"]
   ADD --> SAVE["serializeRecords to localStorage"]
   DEL --> SAVE
   AGENT["MCP client"] --> RPC["POST /api/mcp JSON-RPC"]
-  RPC -->|"initialize, tools/list"| META["server info, 3 tools"]
-  RPC -->|"get_protocol_docs, get_integration_guide, search_docs"| REF["lib/reference.ts authored notes (5 sections, 4 guides, search index)"]
+  RPC -->|"method initialize, tools/list"| META["server info, 3 tools"]
+  RPC -->|"method tools/call, params.name = get_protocol_docs, get_integration_guide or search_docs"| REF["lib/reference.ts authored notes (5 sections, 4 guides, search index)"]
   RPC -->|"unknown method, tool, section or platform, bad JSON"| E400["HTTP 400 JSON-RPC error"]
   V -->|"/more-projects"| REDIR["308 redirect to bookchaowalit.com"]
-  PAGE -.->|"errors only, if DSN set"| SENTRY["Sentry (PII scrubbed)"]
-  PUSH["push or PR to main"] --> CI["GitHub CI: lint, typecheck, tests 92% gate, build, security scan"]
+  PAGE -.->|"errors only, if DSN set"| SENTRY["Sentry (request, user, breadcrumbs, extra, URL queries removed; error text otherwise sent)"]
+  PUSH["push or PR to main"] --> CI["GitHub CI: lint, typecheck, tests 92% gate, build, security scan (no deploy job)"]
+  PUSH -.->|"separate path"| VDEP["Vercel deploy: CLI, Git link points to old repo [ต้องยืนยัน]"]
 ```
 
 Sources: `lib/mcpdocs.ts`, `lib/local-store.ts`, `lib/reference.ts`, `app/page.tsx`, `app/api/mcp/route.ts`, `next.config.ts`, `lib/sentry.ts`, `.github/workflows/ci.yml`, `README.md`, `PRODUCT.md`
@@ -34,14 +35,15 @@ Sources: `lib/mcpdocs.ts`, `lib/local-store.ts`, `lib/reference.ts`, `app/page.t
 
 - ทะเบียนในเบราว์เซอร์กับโน้ตใน MCP เป็นคนละข้อมูล MCP เป็นสรุปสั้นที่เขียนมือ ไม่ใช่สเปกจริง
 - ไม่มี workflow deploy ใน repo; ตาม PRODUCT.md (2026-10-23) deploy ด้วย Vercel CLI และ Git link ชี้ repo เก่า [ต้องยืนยัน] สถานะวันนี้
-- `NEXT_PUBLIC_SENTRY_DSN` บน production: [ต้องยืนยัน]
+- `NEXT_PUBLIC_SENTRY_DSN` บน production: [ต้องยืนยัน]; เมื่อเปิด Sentry `beforeSend` (`lib/sentry.ts`) ลบ request, user, breadcrumbs, extra, contexts นอก platform, ตัด query/hash และลบ frame vars แต่ไม่ได้กรองข้อมูลอื่นในข้อความ error
+- ชื่อ tool ต้องส่งใน `params.name` ของ `method: "tools/call"` (ส่งชื่อ tool เป็น `method` ได้ HTTP 400)
 
 ## To-Be (จาก PRODUCT.md §Live URL and deploy state)
 
 ```mermaid
 flowchart LR
-  PUSH["push to main"] --> CI["GitHub CI"]
-  CI --> GIT["Vercel Git link to devtools-mcpdocs-web"]
+  PUSH["push to main"] --> CI["GitHub CI (checks only)"]
+  PUSH --> GIT["Vercel Git link to devtools-mcpdocs-web (not gated by CI unless Deployment Checks set [ต้องยืนยัน])"]
   GIT --> LIVE["mcpdocs.bookchaowalit.com runs latest main"]
 ```
 
