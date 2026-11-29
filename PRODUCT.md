@@ -36,11 +36,9 @@ and where each one is in its lifecycle.
 ## Live URL and deploy state
 
 - Live: https://mcpdocs.bookchaowalit.com (HTTP 200 on 2026-10-23).
-- The Vercel project `bookchaowalit-mcpdocs-frontend` is deployed only by CLI. Last production deploy:
-  2026-10-23 12:10, CLI, commit db240d8 (the CVE patch). Its Git link names the old repository
-  `bookchaowalit/bookchaowalit-mcpdocs-frontend`, so a push to `main` does not deploy: the L2 commits (tests, truthful
-  MCP route, Sentry, lint fixes) stay undeployed until the owner reconnects Vercel Git to
-  `bookchaowalit-website/devtools-mcpdocs-web` (owner action D9).
+- The Vercel project `bookchaowalit-mcpdocs-frontend` is Git-linked to this repository with production branch `main`,
+  so a push to `main` starts a production deploy (production updates once the build succeeds) (verified 2026-11-28 via the Vercel API). On that date production was main HEAD 6b326ef,
+  deployed via Vercel Git. CI and the Vercel deploy run separately.
 - `NEXT_PUBLIC_SENTRY_DSN` is set on the Vercel project (Sentry project `devtools-mcpdocs-web`, org `personal-yu0`).
 
 ## Boundaries

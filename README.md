@@ -4,7 +4,7 @@ A small browser-local register for MCP tools and schemas: add a record (name, de
 Done), search it, filter by lifecycle and delete records. Records stay in this browser (localStorage); there is one
 seed record. A stateless `/api/mcp` route serves a few short, authored MCP reference notes.
 
-Live: https://mcpdocs.bookchaowalit.com (deployed by Vercel CLI; it can lag `main`, see `PRODUCT.md`).
+Live: https://mcpdocs.bookchaowalit.com (deployed by Vercel Git on push to `main`, see `PRODUCT.md`).
 
 ## What it does not do
 
